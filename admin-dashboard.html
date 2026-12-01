@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Command Center | LuminoCare</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+
+<div class="shell">
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="logo">💡 LuminoCare</a>
+        <nav id="sideNav">
+            <button type="button" data-tab="overview">📊 Command Overview</button>
+            <button type="button" data-tab="complaints">📋 Manage Complaints</button>
+            <button type="button" data-tab="livemap">🗺️ City Fault GIS Map</button>
+            <button type="button" data-tab="poles">🏮 Pole Asset Registry</button>
+            <button type="button" data-tab="workers">🦺 Field Technicians</button>
+            <button type="button" data-tab="citizens">👥 Citizens & Leaderboard</button>
+            <button type="button" data-tab="notices">📢 Notices & Helpdesk</button>
+            <button type="button" data-tab="system">⚙️ Backup & Settings</button>
+        </nav>
+        <button type="button" class="logout" onclick="logout()">🚪 Logout</button>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <div style="display:flex;align-items:center;gap:10px">
+                <button type="button" id="menuBtn" class="icon-btn" onclick="toggleSidebar()">☰</button>
+                <h2 id="tabTitle">Command Overview</h2>
+            </div>
+            <div class="tools">
+                <span class="user-chip" id="userChip">Admin</span>
+                <button type="button" class="icon-btn" onclick="showNotifications()" title="Notifications">🔔<span id="bellCount">0</span></button>
+                <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- TAB 1: OVERVIEW -->
+            <section class="tab" id="tab-overview">
+                <div class="stats-grid">
+                    <div class="stat-card"><h3 id="aTotal">0</h3><p>Total Complaints</p></div>
+                    <div class="stat-card"><h3 id="aPending">0</h3><p>Pending Dispatch</p></div>
+                    <div class="stat-card"><h3 id="aOpen">0</h3><p>Assigned / Active</p></div>
+                    <div class="stat-card"><h3 id="aResolved">0</h3><p>Resolved Lights</p></div>
+                    <div class="stat-card"><h3 id="aSlaBreach" style="color:var(--danger)">0</h3><p>SLA Breaches</p></div>
+                    <div class="stat-card"><h3 id="aAvgTime">-</h3><p>Avg Resolution Time</p></div>
+                </div>
+
+                <div class="two-col">
+                    <div class="panel">
+                        <h3>📊 Complaints by Fault Category</h3>
+                        <div id="chartTypes"></div>
+                    </div>
+                    <div class="panel">
+                        <h3>📈 Resolution Status Breakdown</h3>
+                        <div id="chartStatuses"></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>🚨 High Priority & SLA Escalation Queue</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>ID</th><th>Fault</th><th>Location</th><th>SLA Status</th><th>Assigned Worker</th><th>Quick Action</th></tr></thead>
+                            <tbody id="aUrgentList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: MANAGE COMPLAINTS -->
+            <section class="tab" id="tab-complaints">
+                <div class="panel">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                        <h2>📋 All Municipal Complaints</h2>
+                        <button type="button" class="btn btn-sm btn-outline" onclick="exportComplaintsCsv()">📥 Export CSV Report</button>
+                    </div>
+
+                    <div class="toolbar">
+                        <div>
+                            <label>Search</label>
+                            <input type="text" id="aSearch" placeholder="ID, citizen, street, pole..." oninput="renderAdminComplaints()">
+                        </div>
+                        <div>
+                            <label>Status</label>
+                            <select id="aFilterStatus" onchange="renderAdminComplaints()"></select>
+                        </div>
+                        <div>
+                            <label>Priority</label>
+                            <select id="aFilterPrio" onchange="renderAdminComplaints()"></select>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Photo</th>
+                                    <th>ID & Date</th>
+                                    <th>Fault & Priority</th>
+                                    <th>Location / Pole</th>
+                                    <th>Status & SLA</th>
+                                    <th>Assign Technician</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="aComplaintTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: LIVE GIS MAP -->
+            <section class="tab" id="tab-livemap">
+                <div class="panel">
+                    <h2>🗺️ Live India Streetlight Fault & Asset GIS Map</h2>
+                    <p>Inspect all reported fault pins and registered streetlight poles across cities.</p>
+                    <div id="adminFullMap" class="map-box map-big"></div>
+                </div>
+            </section>
+
+            <!-- TAB 4: POLE ASSET REGISTRY -->
+            <section class="tab" id="tab-poles">
+                <div class="panel">
+                    <h2>🏮 Municipal Streetlight Pole Registry</h2>
+                    <p>Register smart streetlight poles with QR/Asset IDs so citizens can report faults with 1 click.</p>
+
+                    <form class="row3" onsubmit="addNewPole(event)" style="margin-bottom:20px;background:var(--soft);padding:16px;border-radius:10px">
+                        <div>
+                            <label>Pole Asset ID *</label>
+                            <input type="text" id="newPoleId" placeholder="e.g. POLE-DEL-808" required>
+                        </div>
+                        <div>
+                            <label>Zone *</label>
+                            <select id="newPoleZone">
+                                <option>North Zone</option>
+                                <option>South Zone</option>
+                                <option>East Zone</option>
+                                <option>West Zone</option>
+                                <option>Central Zone</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Luminaire Wattage *</label>
+                            <input type="text" id="newPoleWatt" placeholder="e.g. 150W Smart LED" required>
+                        </div>
+                        <div>
+                            <label>State *</label>
+                            <select id="newPoleState" required></select>
+                        </div>
+                        <div>
+                            <label>City *</label>
+                            <input type="text" id="newPoleCity" placeholder="e.g. New Delhi" required>
+                        </div>
+                        <div>
+                            <label>Street / Landmark *</label>
+                            <input type="text" id="newPoleStreet" placeholder="e.g. Connaught Place Block A" required>
+                        </div>
+                        <div>
+                            <label>Latitude *</label>
+                            <input type="text" id="newPoleLat" placeholder="28.6315" required>
+                        </div>
+                        <div>
+                            <label>Longitude *</label>
+                            <input type="text" id="newPoleLng" placeholder="77.2167" required>
+                        </div>
+                        <div style="display:flex;align-items:flex-end">
+                            <button type="submit" style="width:100%">+ Register Pole</button>
+                        </div>
+                    </form>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Pole ID</th><th>Zone</th><th>Location</th><th>Hardware</th><th>Health Status</th><th>Action</th></tr></thead>
+                            <tbody id="poleTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: FIELD WORKERS -->
+            <section class="tab" id="tab-workers">
+                <div class="panel">
+                    <h2>🦺 Field Technicians & Crew Management</h2>
+                    <form class="row3" onsubmit="addWorkerAccount(event)" style="margin-bottom:20px;background:var(--soft);padding:16px;border-radius:10px">
+                        <div>
+                            <label>Technician Name *</label>
+                            <input type="text" id="wName" placeholder="Full Name" required>
+                        </div>
+                        <div>
+                            <label>Email *</label>
+                            <input type="email" id="wEmail" placeholder="worker4@luminocare.in" required>
+                        </div>
+                        <div>
+                            <label>Assigned Zone *</label>
+                            <select id="wZone">
+                                <option>North Zone</option>
+                                <option>South Zone</option>
+                                <option>Central Zone</option>
+                                <option>East Zone</option>
+                                <option>West Zone</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Phone *</label>
+                            <input type="tel" id="wPhone" placeholder="10-digit number" required>
+                        </div>
+                        <div>
+                            <label>Temporary Password *</label>
+                            <input type="text" id="wPass" value="worker@123" required>
+                        </div>
+                        <div style="display:flex;align-items:flex-end">
+                            <button type="submit" style="width:100%">+ Add Technician</button>
+                        </div>
+                    </form>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Name</th><th>Zone</th><th>Contact</th><th>Availability</th><th>Active Jobs</th><th>Completed</th><th>Status</th></tr></thead>
+                            <tbody id="workerTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: CITIZENS & LEADERBOARD -->
+            <section class="tab" id="tab-citizens">
+                <div class="panel">
+                    <h2>🏆 Citizen Leaderboard & Account Control</h2>
+                    <div class="table-wrapper" id="adminLeaderboardBox" style="margin-bottom:24px"></div>
+
+                    <h3>Registered Citizen Accounts</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Civic Points</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody id="citizenTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: NOTICES & HELPDESK -->
+            <section class="tab" id="tab-notices">
+                <div class="two-col">
+                    <div class="panel">
+                        <h3>📢 Publish Public Announcement</h3>
+                        <form onsubmit="publishNotice(event)">
+                            <label>Title</label>
+                            <input type="text" id="nTitle" placeholder="e.g. Scheduled Ward Maintenance" required>
+                            <label>Announcement Message</label>
+                            <textarea id="nText" placeholder="Write announcement visible to all citizens..." required></textarea>
+                            <button type="submit" style="margin-top:14px">Publish Notice</button>
+                        </form>
+                        <h4 style="margin-top:20px">Active Announcements</h4>
+                        <div id="adminNoticesList"></div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>✉️ Citizen Helpdesk Messages</h3>
+                        <div id="contactMessagesList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 8: SYSTEM BACKUP & RESTORE -->
+            <section class="tab" id="tab-system">
+                <div class="panel">
+                    <h2>⚙️ System Backup, Restore & Reset</h2>
+                    <p>Export a complete JSON snapshot of all complaints, users, poles, and logs, or restore from a backup file.</p>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px">
+                        <button type="button" onclick="downloadFullBackup()">💾 Download Full JSON Backup</button>
+                        <label class="btn btn-outline" style="margin:0;cursor:pointer">
+                            📂 Restore JSON Backup
+                            <input type="file" accept=".json" style="display:none" onchange="restoreFullBackup(this)">
+                        </label>
+                        <button type="button" class="btn btn-danger" onclick="resetDemoDatabase()">🔄 Reset to Default Demo Data</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

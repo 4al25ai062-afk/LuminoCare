@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuminoCare | Smart Streetlight Fault Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+
+<div class="announce" id="announce"><div id="noticeBox"></div></div>
+
+<header class="navbar" id="home-top">
+    <a href="#home" class="logo">💡 LuminoCare</a>
+    <div class="nav-tools">
+        <nav id="mainNav">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Next-Gen Features</a>
+            <a href="#how">How it works</a>
+            <a href="#track">Track ID</a>
+            <a href="#faq">FAQ</a>
+            <a href="#contact">Contact</a>
+            <a href="#portals">Portals</a>
+            <a href="citizen-dashboard.html" id="navDash" style="display:none">My Dashboard</a>
+        </nav>
+        <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+        <button id="navToggle" aria-label="Menu">☰</button>
+    </div>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <p class="tag">SMART CITY • AI INFRASTRUCTURE • ZERO DARK SPOTS</p>
+        <h1>Brighter Streets,<br>Safer Communities.</h1>
+        <p>
+            Snap a photo of a faulty streetlight, let our AI Vision classifier diagnose the hazard,
+            pin the exact pole via GPS, and track real-time municipal repairs.
+        </p>
+        <div class="hero-btns">
+            <a href="#portals" class="main-btn">Launch Portal →</a>
+            <a href="citizen-register.html" class="main-btn btn-outline">Citizen Sign Up</a>
+            <a href="#track" class="main-btn btn-outline">Track Complaint</a>
+        </div>
+    </div>
+    <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1000" alt="Illuminated smart city street"
+             onerror="this.style.background='#16303b';this.removeAttribute('src')">
+    </div>
+</section>
+
+<section class="stats-band">
+    <div><h3 id="statTotal">0</h3><p>Faults Reported</p></div>
+    <div><h3 id="statResolved">0</h3><p>Streetlights Restored</p></div>
+    <div><h3 id="statWorkers">0</h3><p>Active Field Crews</p></div>
+    <div><h3 id="statCitizens">0</h3><p>Civic Contributors</p></div>
+</section>
+
+<section class="block" id="about">
+    <h2>About LuminoCare</h2>
+    <p class="lead">
+        LuminoCare bridges the gap between citizens, municipal engineers, and field technicians.
+        With QR/Pole Asset ID mapping, automated SLA escalation, AI photo diagnostics, and civic reward points,
+        cities can eliminate dark zones faster and reduce energy waste.
+    </p>
+</section>
+
+<section class="block alt" id="features">
+    <h2>Next-Gen Smart Features</h2>
+    <p class="lead">Click any smart module below to inspect how it works or launch it directly in the live portal.</p>
+    <div class="grid4">
+        <div class="card feature-card-click" onclick="openFeatureDemo('ai')">
+            <div>
+                <span class="feature-tag">Computer Vision</span>
+                <span class="ico">🤖</span>
+                <h3>AI Fault Classifier</h3>
+                <p>Automatically detects exposed wires, leaning poles, or daytime glow from uploaded images.</p>
+            </div>
+            <button type="button" class="btn-sm btn-outline">Inspect AI Module →</button>
+        </div>
+
+        <div class="card feature-card-click" onclick="openFeatureDemo('gis')">
+            <div>
+                <span class="feature-tag">Spatial Registry</span>
+                <span class="ico">📍</span>
+                <h3>Interactive GIS Map</h3>
+                <p>Drop pins on an interactive India map or select registered Municipal Pole IDs.</p>
+            </div>
+            <button type="button" class="btn-sm btn-outline">Explore GIS Map →</button>
+        </div>
+
+        <div class="card feature-card-click" onclick="openFeatureDemo('sla')">
+            <div>
+                <span class="feature-tag">24x7 Escalation</span>
+                <span class="ico">⏱️</span>
+                <h3>SLA Escalation Engine</h3>
+                <p>24h high-priority SLA timers ensure dangerous electrical faults are fixed first.</p>
+            </div>
+            <button type="button" class="btn-sm btn-outline">View SLA Rules →</button>
+        </div>
+
+        <div class="card feature-card-click" onclick="openFeatureDemo('leaderboard')">
+            <div>
+                <span class="feature-tag">Gamification</span>
+                <span class="ico">🏆</span>
+                <h3>Civic Leaderboard</h3>
+                <p>Earn points for verified reports and earn recognition as a Street Guardian.</p>
+            </div>
+            <button type="button" class="btn-sm btn-outline">See Rewards →</button>
+        </div>
+
+        <div class="card feature-card-click" onclick="openFeatureDemo('proof')">
+            <div>
+                <span class="feature-tag">Field Verification</span>
+                <span class="ico">📸</span>
+                <h3>Before/After Proof</h3>
+                <p>Field workers upload mandatory post-repair photos and spare parts logs.</p>
+            </div>
+            <button type="button" class="btn-sm btn-outline">Check Workflow →</button>
+        </div>
+
+        <div class="card feature-card-click" onclick="openFeatureDemo('analytics')">
+            <div>
+                <span class="feature-tag">Command Center</span>
+                <span class="ico">📊</span>
+                <h3>Analytics & CSV/JSON</h3>
+                <p>Full administrative analytics, zone performance charts, and database backups.</p>
+            </div>
+            <button type="button" class="btn-sm btn-outline">Open Analytics →</button>
+        </div>
+
+        <div class="card feature-card-click" onclick="openFeatureDemo('print')">
+            <div>
+                <span class="feature-tag">Audit Trail</span>
+                <span class="ico">🖨️</span>
+                <h3>Printable Work Orders</h3>
+                <p>Generate clean printable receipts and technician job cards in one click.</p>
+            </div>
+            <button type="button" class="btn-sm btn-outline">Preview Receipt →</button>
+        </div>
+
+        <div class="card feature-card-click" onclick="openFeatureDemo('dark')">
+            <div>
+                <span class="feature-tag">Accessibility</span>
+                <span class="ico">🌙</span>
+                <h3>Adaptive Dark Mode</h3>
+                <p>Eye-friendly dark interface designed for night-time street reporting.</p>
+            </div>
+            <button type="button" class="btn-sm btn-outline">Switch Theme 🌓</button>
+        </div>
+    </div>
+</section>
+
+<section class="block" id="how">
+    <h2>How It Works</h2>
+    <div class="grid4">
+        <div class="card"><div class="step-num">1</div><h3>Snap & AI Scan</h3><p>Upload a photo and let AI classify the fault and urgency.</p></div>
+        <div class="card"><div class="step-num">2</div><h3>Smart Dispatch</h3><p>Admin assigns the nearest available zone technician.</p></div>
+        <div class="card"><div class="step-num">3</div><h3>Field Repair</h3><p>Worker resolves the issue and uploads after-repair proof.</p></div>
+        <div class="card"><div class="step-num">4</div><h3>Verify & Earn</h3><p>Citizen rates the repair and earns +25 Civic Points.</p></div>
+    </div>
+</section>
+
+<section class="block alt" id="track">
+    <h2>Live Public Complaint Tracker</h2>
+    <p class="lead">Enter any Complaint ID (try <b>LC-0001</b>, <b>LC-0002</b>, or <b>LC-0004</b>) to inspect its live audit timeline.</p>
+    <form class="track-form" onsubmit="trackComplaint(event)">
+        <input type="text" id="trackId" placeholder="Enter Complaint ID, e.g. LC-0002" required>
+        <button type="submit">Track Status</button>
+    </form>
+    <div id="trackResult"></div>
+</section>
+
+<section class="block" id="portals">
+    <h2>Access Role Portals</h2>
+    <p class="lead">Select your portal to sign in with one-click demo credentials.</p>
+    <div class="grid3">
+        <div class="card">
+            <span class="ico">👤</span>
+            <h3>Citizen Portal</h3>
+            <p>Report faults with AI scan, track live repairs, and view Civic Leaderboard.</p>
+            <button type="button" onclick="openPortal('citizen')">Citizen Login</button>
+        </div>
+        <div class="card">
+            <span class="ico">🛡️</span>
+            <h3>Municipal Admin</h3>
+            <p>Assign workers, manage Pole Registry, monitor SLAs, and export reports.</p>
+            <button type="button" onclick="openPortal('admin')">Admin Login</button>
+        </div>
+        <div class="card">
+            <span class="ico">🦺</span>
+            <h3>Field Worker Portal</h3>
+            <p>Manage assigned work orders, log spare parts, and upload repair proof.</p>
+            <button type="button" onclick="openPortal('worker')">Worker Login</button>
+        </div>
+    </div>
+</section>
+
+<section class="block alt" id="faq">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq">
+        <details><summary>How does AI Fault Detection work?</summary><p>When you upload a photo, LuminoCare analyzes image luminance and visual markers to automatically suggest the fault category and urgency level.</p></details>
+        <details><summary>What is a Pole Asset ID?</summary><p>Every municipal streetlight pole has a unique code (e.g., POLE-BLR-101). Selecting it auto-fills exact GPS coordinates and street details.</p></details>
+        <details><summary>How are Civic Points calculated?</summary><p>You receive +20 points on registration, +10 points upon submitting a valid complaint, and +25 bonus points once the repair is verified.</p></details>
+        <details><summary>What happens if a High Priority fault exceeds 24 hours?</summary><p>The SLA Engine automatically flags the ticket as "SLA Breached" on the Admin Command Center for immediate escalation.</p></details>
+    </div>
+</section>
+
+<section class="block" id="contact">
+    <h2>Municipal Helpdesk & Feedback</h2>
+    <p class="lead">Have a suggestion or bulk ward lighting request? Message the administration directly.</p>
+    <form class="contact-box" onsubmit="submitContact(event)">
+        <label>Your Name</label>
+        <input type="text" id="cName" required placeholder="Full name">
+        <label>Email Address</label>
+        <input type="email" id="cEmail" required placeholder="you@example.com">
+        <label>Message</label>
+        <textarea id="cMsg" required placeholder="Write your message here..."></textarea>
+        <button type="submit" style="width:100%;margin-top:18px">Send Message</button>
+    </form>
+</section>
+
+<footer>
+    <h3>💡 LuminoCare</h3>
+    <p>Smart Streetlight Fault Reporting & Municipal Asset Management Platform</p>
+    <p><a href="#home">Home</a><a href="#features">Next-Gen Features</a><a href="#track">Track</a><a href="#faq">FAQ</a><a href="citizen-register.html">Register</a></p>
+    <small>© 2026 LuminoCare Smart City Initiative</small>
+</footer>
+
+<button id="toTop" title="Back to top">↑</button>
+<script src="script.js"></script>
+</body>
+</html>

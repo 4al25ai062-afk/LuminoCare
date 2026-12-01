@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Portal | LuminoCare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="shell">
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="logo">💡 LuminoCare</a>
+        <nav id="sideNav">
+            <button type="button" data-tab="jobs">🦺 Assigned Work Orders</button>
+            <button type="button" data-tab="completed">✅ Completed Repairs</button>
+            <button type="button" data-tab="profile">👤 Technician Profile</button>
+        </nav>
+        <button type="button" class="logout" onclick="logout()">🚪 Logout</button>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <div style="display:flex;align-items:center;gap:10px">
+                <button type="button" id="menuBtn" class="icon-btn" onclick="toggleSidebar()">☰</button>
+                <h2 id="tabTitle">Assigned Work Orders</h2>
+            </div>
+            <div class="tools">
+                <span class="user-chip" id="userChip">Technician</span>
+                <button type="button" class="icon-btn" onclick="showNotifications()" title="Notifications">🔔<span id="bellCount">0</span></button>
+                <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- TAB 1: ACTIVE WORK ORDERS -->
+            <section class="tab" id="tab-jobs">
+                <div class="stats-grid">
+                    <div class="stat-card"><h3 id="wAssignedCount">0</h3><p>Pending Start</p></div>
+                    <div class="stat-card"><h3 id="wProgressCount">0</h3><p>In Progress</p></div>
+                    <div class="stat-card"><h3 id="wDoneCount">0</h3><p>Total Resolved</p></div>
+                    <div class="stat-card"><h3 id="wRatingAvg">-</h3><p>Citizen Rating</p></div>
+                </div>
+
+                <div class="panel">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                        <h2>🦺 Active Field Work Orders</h2>
+                        <label class="check-row" style="margin:0">
+                            <input type="checkbox" id="dutyToggle" onchange="toggleWorkerDuty(this.checked)">
+                            <b>Available for Emergency Dispatch</b>
+                        </label>
+                    </div>
+                    <div id="workerJobsList"></div>
+                </div>
+            </section>
+
+            <!-- TAB 2: COMPLETED REPAIRS -->
+            <section class="tab" id="tab-completed">
+                <div class="panel">
+                    <h2>✅ Completed Repair History</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Proof</th><th>ID</th><th>Fault</th><th>Location</th><th>Parts Logged</th><th>Rating</th></tr></thead>
+                            <tbody id="workerCompletedTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: PROFILE -->
+            <section class="tab" id="tab-profile">
+                <div class="two-col">
+                    <div class="panel">
+                        <h3>👤 Technician Details</h3>
+                        <form onsubmit="saveProfile(event)">
+                            <label>Full Name</label>
+                            <input type="text" id="pName" required>
+                            <label>Assigned Zone</label>
+                            <input type="text" id="pArea" required>
+                            <label>Contact Phone</label>
+                            <input type="tel" id="pPhone" required>
+                            <button type="submit" style="margin-top:16px">Save Profile</button>
+                        </form>
+                    </div>
+                    <div class="panel">
+                        <h3>🔒 Change Password</h3>
+                        <form onsubmit="changePassword(event)">
+                            <label>Current Password</label>
+                            <input type="password" id="curPass" required>
+                            <label>New Password</label>
+                            <input type="password" id="newPass" minlength="8" required>
+                            <label>Confirm New Password</label>
+                            <input type="password" id="confPass" minlength="8" required>
+                            <button type="submit" style="margin-top:16px">Update Password</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script src="worker.js"></script>
+</body>
+</html>

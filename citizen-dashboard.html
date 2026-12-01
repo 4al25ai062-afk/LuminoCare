@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Dashboard | LuminoCare</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+
+<div class="shell">
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="logo">💡 LuminoCare</a>
+        <nav id="sideNav">
+            <button type="button" data-tab="overview">📊 Overview</button>
+            <button type="button" data-tab="report">📸 Report Fault</button>
+            <button type="button" data-tab="history">📋 My Complaints</button>
+            <button type="button" data-tab="leaderboard">🏆 Civic Leaderboard</button>
+            <button type="button" data-tab="profile">👤 Profile & Security</button>
+        </nav>
+        <button type="button" class="logout" onclick="logout()">🚪 Logout</button>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <div style="display:flex;align-items:center;gap:10px">
+                <button type="button" id="menuBtn" class="icon-btn" onclick="toggleSidebar()">☰</button>
+                <h2 id="tabTitle">Overview</h2>
+            </div>
+            <div class="tools">
+                <span class="user-chip" id="userChip">Citizen</span>
+                <button type="button" class="icon-btn" onclick="showNotifications()" title="Notifications">🔔<span id="bellCount">0</span></button>
+                <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- TAB 1: OVERVIEW -->
+            <section class="tab" id="tab-overview">
+                <div class="stats-grid">
+                    <div class="stat-card"><h3 id="cTotal">0</h3><p>Total Submitted</p></div>
+                    <div class="stat-card"><h3 id="cOpen">0</h3><p>Active / In Progress</p></div>
+                    <div class="stat-card"><h3 id="cResolved">0</h3><p>Resolved</p></div>
+                    <div class="stat-card"><h3 id="cPoints">0</h3><p>Civic Reward Points</p></div>
+                </div>
+
+                <div class="two-col">
+                    <div class="panel">
+                        <h3>📢 Municipal Announcements</h3>
+                        <div id="cNotices"></div>
+                    </div>
+                    <div class="panel">
+                        <h3>⚡ Next-Gen Quick Actions</h3>
+                        <p>Spot a broken or flickering streetlight? Report it in under 30 seconds with AI assistance.</p>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+                            <button type="button" onclick="showTab('report')">+ Report New Fault</button>
+                            <button type="button" class="btn-outline" onclick="showTab('history')">Track My Tickets</button>
+                            <button type="button" class="btn-outline" onclick="showTab('leaderboard')">View Leaderboard</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: REPORT FAULT -->
+            <section class="tab" id="tab-report">
+                <div class="panel">
+                    <h2>📸 Report a Streetlight Fault</h2>
+                    <p>Upload a photo for AI fault diagnosis, select a Pole ID or drop a GPS pin on the map.</p>
+
+                    <form id="complaintForm" onsubmit="submitCitizenComplaint(event)">
+                        <div class="row2">
+                            <div>
+                                <label>1. Upload / Capture Streetlight Photo *</label>
+                                <input type="file" id="faultPhoto" accept="image/*" capture="environment" required onchange="handlePhotoUpload(this)">
+                                <img id="photoPreview" alt="Preview" style="display:none;max-height:220px;margin-top:12px;border-radius:10px;border:1px solid var(--border)">
+                                <div class="ai-box" id="aiBox">
+                                    <div class="ai-header">
+                                        <span>🤖 AI Vision Diagnostic</span>
+                                        <span id="aiConf" class="badge badge-resolved">92% Match</span>
+                                    </div>
+                                    <p id="aiInsight" class="small"></p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label>Quick Auto-Fill via Pole Asset ID (Optional)</label>
+                                <select id="poleSelect" onchange="applyPolePreset(this.value)">
+                                    <option value="">-- Select Registered Pole ID (or enter manually) --</option>
+                                </select>
+
+                                <label>Fault Category *</label>
+                                <select id="faultType" required></select>
+
+                                <label>Urgency / Priority *</label>
+                                <select id="faultPriority" required>
+                                    <option value="Low">Low (Daytime glow / minor)</option>
+                                    <option value="Medium" selected>Medium (Light out / flickering)</option>
+                                    <option value="High">High (Exposed wires / fallen pole)</option>
+                                </select>
+
+                                <label>Detailed Description *</label>
+                                <textarea id="faultDescription" placeholder="Describe landmarks, pole condition, or safety hazards..." required></textarea>
+                            </div>
+                        </div>
+
+                        <h4 style="margin-top:20px">2. Pin Location on India Map</h4>
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+                            <button type="button" class="btn-info btn-sm" onclick="detectCitizenLocation()">📍 Detect My Live GPS</button>
+                            <span id="locationMessage" class="small muted">Click anywhere on the map or use live GPS to set coordinates.</span>
+                        </div>
+
+                        <div id="indiaMap"></div>
+
+                        <div class="row3">
+                            <div>
+                                <label>State *</label>
+                                <select id="state" required></select>
+                            </div>
+                            <div>
+                                <label>City / Town *</label>
+                                <input type="text" id="city" placeholder="e.g. Bengaluru" required>
+                            </div>
+                            <div>
+                                <label>Street / Ward / Landmark *</label>
+                                <input type="text" id="street" placeholder="e.g. MG Road near Metro" required>
+                            </div>
+                        </div>
+
+                        <div class="row2">
+                            <div>
+                                <label>Latitude *</label>
+                                <input type="text" id="latitude" placeholder="12.9716" required>
+                            </div>
+                            <div>
+                                <label>Longitude *</label>
+                                <input type="text" id="longitude" placeholder="77.5946" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" style="margin-top:20px;width:100%">🚀 Submit Fault Report (+10 Civic Points)</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB 3: HISTORY -->
+            <section class="tab" id="tab-history">
+                <div class="panel">
+                    <h2>📋 My Reported Complaints</h2>
+                    <div class="toolbar">
+                        <div>
+                            <label>Search</label>
+                            <input type="text" id="cSearch" placeholder="Search ID, street, or type..." oninput="renderCitizenHistory()">
+                        </div>
+                        <div>
+                            <label>Filter Status</label>
+                            <select id="cFilterStatus" onchange="renderCitizenHistory()">
+                                <option value="">All Statuses</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Photo</th>
+                                    <th>Complaint ID</th>
+                                    <th>Fault & Priority</th>
+                                    <th>Location</th>
+                                    <th>Status & SLA</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="complaintList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: LEADERBOARD -->
+            <section class="tab" id="tab-leaderboard">
+                <div class="panel">
+                    <h2>🏆 Smart City Civic Leaderboard</h2>
+                    <p>Citizens ranked by verified streetlight fault reports and civic contributions.</p>
+                    <div class="table-wrapper" id="citizenLeaderboardBox"></div>
+                </div>
+            </section>
+
+            <!-- TAB 5: PROFILE -->
+            <section class="tab" id="tab-profile">
+                <div class="two-col">
+                    <div class="panel">
+                        <h3>👤 Personal Details</h3>
+                        <form onsubmit="saveProfile(event)">
+                            <label>Full Name</label>
+                            <input type="text" id="pName" required>
+                            <label>Mobile Number</label>
+                            <input type="tel" id="pMobile" pattern="[6-9][0-9]{9}" required>
+                            <label>Email (Read-only)</label>
+                            <input type="email" id="pEmail" readonly>
+                            <button type="submit" style="margin-top:16px">Save Profile</button>
+                        </form>
+                    </div>
+                    <div class="panel">
+                        <h3>🔒 Change Password</h3>
+                        <form onsubmit="changePassword(event)">
+                            <label>Current Password</label>
+                            <input type="password" id="curPass" required>
+                            <label>New Password</label>
+                            <input type="password" id="newPass" minlength="8" required>
+                            <label>Confirm New Password</label>
+                            <input type="password" id="confPass" minlength="8" required>
+                            <button type="submit" style="margin-top:16px">Update Password</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+<script src="citizen.js"></script>
+</body>
+</html>

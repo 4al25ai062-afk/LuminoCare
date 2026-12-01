@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Registration | LuminoCare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+<button type="button" class="theme-fab" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+
+<div class="login-box">
+    <h1>💡 LuminoCare</h1>
+    <h2>Create Citizen Account</h2>
+    <p>Join your smart city community and earn +20 welcome points.</p>
+
+    <form onsubmit="citizenRegister(event)">
+        <label>Full Name</label>
+        <input type="text" id="citizenName" placeholder="Enter your full name" required>
+
+        <label>Mobile Number</label>
+        <input type="tel" id="citizenMobile" placeholder="10-digit Indian mobile number"
+               pattern="[6-9][0-9]{9}" title="10 digit Indian mobile number" required>
+
+        <label>Email Address</label>
+        <input type="email" id="registerEmail" placeholder="Enter email" required>
+
+        <label>Password</label>
+        <div class="pass-wrap">
+            <input type="password" id="registerPassword" placeholder="Create password (min 8 characters)"
+                   minlength="8" required oninput="passStrength(this)">
+            <button type="button" onclick="togglePass('registerPassword', this)">👁</button>
+        </div>
+        <div class="strength"><div id="strengthBar"></div></div>
+        <span id="strengthText"></span>
+
+        <label>Confirm Password</label>
+        <input type="password" id="confirmPassword" placeholder="Re-enter password" minlength="8" required>
+
+        <label class="check-row"><input type="checkbox" required> I agree to the Civic Reporting Guidelines</label>
+
+        <button type="submit">Create Account</button>
+    </form>
+
+    <p>Already registered? <a href="citizen-login.html">Login here</a></p>
+    <a href="index.html">← Back to Home</a>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

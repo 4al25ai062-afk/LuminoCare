@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | LuminoCare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+<button type="button" class="theme-fab" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+
+<div class="login-box">
+    <h1>💡 LuminoCare</h1>
+    <h2>Municipal Admin Login</h2>
+    <p>Authorized municipal command center access.</p>
+
+    <div class="demo-note">
+        Demo: <b>admin@luminocare.in</b> / <b>admin@123</b>
+        <br><button type="button" onclick="fillDemo('admin@luminocare.in','admin@123')">Fill demo login</button>
+    </div>
+
+    <form onsubmit="adminLogin(event)">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <div class="pass-wrap">
+            <input type="password" id="loginPassword" placeholder="Enter password" required>
+            <button type="button" onclick="togglePass('loginPassword', this)">👁</button>
+        </div>
+
+        <label class="check-row"><input type="checkbox" id="remember"> Keep me logged in</label>
+
+        <button type="submit">Login to Portal</button>
+    </form>
+
+    
+    <p style="margin-top:16px"><a href="index.html">← Back to Home</a></p>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
